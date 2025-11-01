@@ -1,5 +1,5 @@
 'use client';
-import {Compass, Home, Map, MessageCircle, Milestone} from 'lucide-react';
+import {Compass, Home, Map, MessageCircle} from 'lucide-react';
 import {usePathname} from 'next/navigation';
 import Link from 'next/link';
 import {cn} from '@/lib/utils';
@@ -32,12 +32,16 @@ export function SidebarNav() {
       <SidebarMenu className="flex-1">
         {menuItems.map(item => (
           <SidebarMenuItem key={item.href}>
-            <Link href={item.href} legacyBehavior passHref>
-              <SidebarMenuButton isActive={pathname === item.href} tooltip={item.label}>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname === item.href}
+              tooltip={item.label}
+            >
+              <Link href={item.href}>
                 <item.icon />
                 <span>{item.label}</span>
-              </SidebarMenuButton>
-            </Link>
+              </Link>
+            </SidebarMenuButton>
           </SidebarMenuItem>
         ))}
       </SidebarMenu>
