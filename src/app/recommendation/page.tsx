@@ -6,20 +6,27 @@ import {Card, CardContent, CardDescription, CardHeader, CardTitle} from '@/compo
 import {Checkbox} from '@/components/ui/checkbox';
 import {Label} from '@/components/ui/label';
 import {careers, interests} from '@/lib/data';
+import {Button} from '@/components/ui/button';
+import {Filter} from 'lucide-react';
 
 export default function RecommendationPage() {
-  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
+  const [stagedInterests, setStagedInterests] = useState<string[]>([]);
+  const [appliedInterests, setAppliedInterests] = useState<string[]>([]);
   const router = useRouter();
 
   const handleInterestChange = (interestId: string) => {
-    setSelectedInterests(prev =>
+    setStagedInterests(prev =>
       prev.includes(interestId) ? prev.filter(id => id !== interestId) : [...prev, interestId]
     );
   };
 
+  const applyFilters = () => {
+    setAppliedInterests(stagedInterests);
+  };
+
   const filteredCareers =
-    selectedInterests.length > 0
-      ? careers.filter(career => career.interests.some(interest => selectedInterests.includes(interest)))
+    appliedInterests.length > 0
+      ? careers.filter(career => career.interests.some(interest => appliedInterests.includes(interest)))
       : careers;
 
   const handleCareerClick = (careerId: string) => {
@@ -44,7 +51,7 @@ export default function RecommendationPage() {
                 <div key={interest.id} className="flex items-center space-x-2">
                   <Checkbox
                     id={interest.id}
-                    checked={selectedInterests.includes(interest.id)}
+                    checked={stagedInterests.includes(interest.id)}
                     onCheckedChange={() => handleInterestChange(interest.id)}
                   />
                   <Label htmlFor={interest.id} className="cursor-pointer">
@@ -52,6 +59,10 @@ export default function RecommendationPage() {
                   </Label>
                 </div>
               ))}
+              <Button onClick={applyFilters} className="mt-4">
+                <Filter className="mr-2 h-4 w-4" />
+                Apply Filters
+              </Button>
             </CardContent>
           </Card>
         </div>
@@ -76,7 +87,7 @@ export default function RecommendationPage() {
                 </Card>
               ))
             ) : (
-              <p className="text-muted-foreground">No careers match the selected interests.</p>
+              <p className="text-muted-foreground">No careers match the selected interests. Please try different filters.</p>
             )}
           </div>
         </div>
