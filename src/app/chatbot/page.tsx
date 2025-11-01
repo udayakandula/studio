@@ -2,7 +2,9 @@ import {Tabs, TabsContent, TabsList, TabsTrigger} from '@/components/ui/tabs';
 import {ChatPanel} from '@/components/chatbot/chat-panel';
 import {generalCareerQuestions} from '@/ai/flows/general-career-questions';
 import {professionalCareerGuidance} from '@/ai/flows/professional-career-guidance';
-import {Lightbulb, UserCheck} from 'lucide-react';
+import {Lightbulb, UserCheck, Milestone} from 'lucide-react';
+import {CareerPathPanel} from '@/components/chatbot/career-path-panel';
+import {careerPathRoadmap} from '@/ai/flows/career-path-roadmap';
 
 export default function ChatbotPage() {
   return (
@@ -12,12 +14,15 @@ export default function ChatbotPage() {
         <p className="text-muted-foreground">Your personal guide to the professional world.</p>
       </div>
       <Tabs defaultValue="general" className="flex flex-1 flex-col">
-        <TabsList className="mx-auto grid w-full max-w-md grid-cols-2">
+        <TabsList className="mx-auto grid w-full max-w-lg grid-cols-3">
           <TabsTrigger value="general">
             <Lightbulb className="mr-2 h-4 w-4" /> General Q&A
           </TabsTrigger>
           <TabsTrigger value="professional">
             <UserCheck className="mr-2 h-4 w-4" /> Professional Mode
+          </TabsTrigger>
+          <TabsTrigger value="roadmap">
+            <Milestone className="mr-2 h-4 w-4" /> Career Path
           </TabsTrigger>
         </TabsList>
         <TabsContent value="general" className="mt-4 flex-1">
@@ -33,6 +38,9 @@ export default function ChatbotPage() {
             initialMessage="Hello! As a professional advisor, I can offer in-depth guidance. Ask me anything about your career."
             placeholder="e.g., What is the job outlook for data scientists?"
           />
+        </TabsContent>
+        <TabsContent value="roadmap" className="mt-4 flex-1">
+          <CareerPathPanel aiAction={careerPathRoadmap} />
         </TabsContent>
       </Tabs>
     </div>

@@ -1,13 +1,24 @@
 'use client';
 
-import {useState} from 'react';
+import {useState, useEffect} from 'react';
+import {useSearchParams} from 'next/navigation';
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '@/components/ui/select';
 import {careers, roadmaps} from '@/lib/data';
 import {Card, CardHeader, CardTitle, CardDescription} from '@/components/ui/card';
 import {CheckCircle2} from 'lucide-react';
 
 export default function RoadmapPage() {
-  const [selectedCareerId, setSelectedCareerId] = useState<string | undefined>(careers[0]?.id);
+  const searchParams = useSearchParams();
+  const careerIdFromQuery = searchParams.get('careerId');
+  const [selectedCareerId, setSelectedCareerId] = useState<string | undefined>(
+    careerIdFromQuery || careers[0]?.id
+  );
+
+  useEffect(() => {
+    if (careerIdFromQuery) {
+      setSelectedCareerId(careerIdFromQuery);
+    }
+  }, [careerIdFromQuery]);
 
   const selectedRoadmap = roadmaps.find(r => r.careerId === selectedCareerId);
 
@@ -19,7 +30,7 @@ export default function RoadmapPage() {
       </div>
 
       <div className="mx-auto mb-8 max-w-sm">
-        <Select onValueChange={setSelectedCareerId} defaultValue={selectedCareerId}>
+        <Select onValueChange={setSelectedCareerId} value={selectedCareerId}>
           <SelectTrigger className="w-full">
             <SelectValue placeholder="Select a career path..." />
           </SelectTrigger>

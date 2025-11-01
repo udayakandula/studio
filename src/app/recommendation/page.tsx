@@ -1,9 +1,31 @@
+'use client';
+
+import {useState} from 'react';
+import {useRouter} from 'next/navigation';
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from '@/components/ui/card';
 import {Checkbox} from '@/components/ui/checkbox';
 import {Label} from '@/components/ui/label';
 import {careers, interests} from '@/lib/data';
 
 export default function RecommendationPage() {
+  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
+  const router = useRouter();
+
+  const handleInterestChange = (interestId: string) => {
+    setSelectedInterests(prev =>
+      prev.includes(interestId) ? prev.filter(id => id !== interestId) : [...prev, interestId]
+    );
+  };
+
+  const filteredCareers =
+    selectedInterests.length > 0
+      ? careers.filter(career => career.interests.some(interest => selectedInterests.includes(interest)))
+      : careers;
+
+  const handleCareerClick = (careerId: string) => {
+    router.push(`/roadmap?careerId=${careerId}`);
+  };
+
   return (
     <div className="flex flex-col gap-8">
       <div>
@@ -20,7 +42,11 @@ export default function RecommendationPage() {
             <CardContent className="flex flex-col gap-4">
               {interests.map(interest => (
                 <div key={interest.id} className="flex items-center space-x-2">
-                  <Checkbox id={interest.id} />
+                  <Checkbox
+                    id={interest.id}
+                    checked={selectedInterests.includes(interest.id)}
+                    onCheckedChange={() => handleInterestChange(interest.id)}
+                  />
                   <Label htmlFor={interest.id} className="cursor-pointer">
                     {interest.name}
                   </Label>
@@ -31,19 +57,27 @@ export default function RecommendationPage() {
         </div>
         <div className="md:col-span-3">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {careers.map(career => (
-              <Card key={career.id} className="transition-shadow hover:shadow-md">
-                <CardHeader className="flex flex-row items-center gap-4">
-                  <div className="rounded-lg bg-primary/10 p-3">
-                    <career.icon className="h-6 w-6 text-primary" />
-                  </div>
-                  <div>
-                    <CardTitle>{career.title}</CardTitle>
-                    <CardDescription className="mt-1">{career.description}</CardDescription>
-                  </div>
-                </CardHeader>
-              </Card>
-            ))}
+            {filteredCareers.length > 0 ? (
+              filteredCareers.map(career => (
+                <Card
+                  key={career.id}
+                  className="cursor-pointer transition-shadow hover:shadow-md"
+                  onClick={() => handleCareerClick(career.id)}
+                >
+                  <CardHeader className="flex flex-row items-center gap-4">
+                    <div className="rounded-lg bg-primary/10 p-3">
+                      <career.icon className="h-6 w-6 text-primary" />
+                    </div>
+                    <div>
+                      <CardTitle>{career.title}</CardTitle>
+                      <CardDescription className="mt-1">{career.description}</CardDescription>
+                    </div>
+                  </CardHeader>
+                </Card>
+              ))
+            ) : (
+              <p className="text-muted-foreground">No careers match the selected interests.</p>
+            )}
           </div>
         </div>
       </div>

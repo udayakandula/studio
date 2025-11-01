@@ -1,5 +1,5 @@
 'use client';
-import {Compass, Home, Map, MessageCircle} from 'lucide-react';
+import {Compass, Home, Map, MessageCircle, Milestone} from 'lucide-react';
 import {usePathname} from 'next/navigation';
 import Link from 'next/link';
 import {cn} from '@/lib/utils';
