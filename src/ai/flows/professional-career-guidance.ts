@@ -47,18 +47,6 @@ const getCareerStatistics = ai.defineTool(
   }
 );
 
-const prompt = ai.definePrompt({
-  name: 'professionalCareerGuidancePrompt',
-  tools: [getCareerStatistics],
-  input: {schema: ProfessionalCareerGuidanceInputSchema},
-  output: {schema: ProfessionalCareerGuidanceOutputSchema},
-  prompt: `You are a professional career advisor. Use the available tools to answer the student's questions.
-
-  Question: {{{query}}}
-  `,
-  system: `If the user's question asks about career statistics, use the getCareerStatistics tool to get the current statistics for the career and include it in your answer.`,
-});
-
 const professionalCareerGuidanceFlow = ai.defineFlow(
   {
     name: 'professionalCareerGuidanceFlow',
@@ -66,7 +54,17 @@ const professionalCareerGuidanceFlow = ai.defineFlow(
     outputSchema: ProfessionalCareerGuidanceOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    const llmResponse = await ai.generate({
+      prompt: `You are a professional career advisor. Use the available tools to answer the student's questions.
+
+      Question: ${input.query}`,
+      model: 'googleai/gemini-2.5-flash',
+      tools: [getCareerStatistics],
+      system: `If the user's question asks about career statistics, use the getCareerStatistics tool to get the current statistics for the career and include it in your answer.`,
+    });
+
+    return {
+      advice: llmResponse.text,
+    };
   }
 );

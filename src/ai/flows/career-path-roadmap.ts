@@ -38,7 +38,7 @@ const prompt = ai.definePrompt({
   output: {schema: CareerPathRoadmapOutputSchema},
   prompt: `You are a career advisor. Generate a 4-step roadmap for a student interested in pursuing a career in {{{career}}} with interests in {{{interests}}}.
 
-  Provide a title, description, and estimated duration for each step. The output should be a JSON object with a "roadmap" array.`,
+  Provide a title, description, and estimated duration for each step. Ensure you always return exactly 4 steps. The output should be a JSON object with a "roadmap" array.`,
 });
 
 const careerPathRoadmapFlow = ai.defineFlow(

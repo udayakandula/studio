@@ -43,7 +43,11 @@ export function ChatPanel({aiAction, initialMessage, placeholder}: ChatPanelProp
 
       try {
         const response = await aiAction({query: currentInput});
-        const aiResponse = response.answer || response.advice || "Sorry, I couldn't find an answer.";
+        const aiResponse = response.answer || response.advice;
+        
+        if (!aiResponse) {
+          throw new Error('No response from AI');
+        }
 
         setMessages(prev => {
           const newMessages = [...prev];
@@ -64,7 +68,10 @@ export function ChatPanel({aiAction, initialMessage, placeholder}: ChatPanelProp
 
   useEffect(() => {
     if (scrollAreaRef.current) {
-      scrollAreaRef.current.children[0].children[0].scrollIntoView({ behavior: "smooth", block: "end" });
+      const viewport = scrollAreaRef.current.querySelector('div');
+      if (viewport) {
+        viewport.scrollTop = viewport.scrollHeight;
+      }
     }
   }, [messages]);
 
